@@ -33,5 +33,6 @@
 | [projects/](projects/) | 项目复盘，一篇一个 |
 | [experiments.md](experiments.md) | 折腾记录：刷机、自建服务、不用框架的实验 |
 | [self-assessment.md](self-assessment.md) | 2026-10 的能力快照 |
+| [daliy_answer/](daliy_answer/) | 每天的作答原始记录，文件名 = `日期 + 主题`。**先看 [INDEX.md](daliy_answer/INDEX.md)** |
 
 > ⚠️ 这些复盘是从历次对话记录整理出来的**初稿**，细节可能有出入。看到不对的直接改——这是你的仓库，不是我的。
