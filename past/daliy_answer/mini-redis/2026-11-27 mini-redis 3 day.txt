@@ -1,0 +1,152 @@
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean
+rm -rf build
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ nm build/redis-lite | grep -c ' [Tt] '
+17
+
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gdb ./build/redis-lite
+GNU gdb (Ubuntu 12.1-0ubuntu1~22.04.2) 12.1
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from ./build/redis-lite...
+(gdb) break cmd_exec
+Breakpoint 1 at 0x1cf1: file src/cmd.c, line 48.
+(gdb) run
+Starting program: /mnt/d/Claude_code/devlog/present/code/c/mini-redis/build/redis-lite
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+SET a 1
+
+Breakpoint 1, cmd_exec (d=0x5555555592a0, argc=3, argv=0x7fffffffd350, out=0x7fffffffd3d0 "Д\373\367\377\177", outcap=128) at src/cmd.c:48
+48              if(strcasecmp(argv[0], "SET") == 0)
+(gdb) print argc
+$1 = 3
+(gdb) print argv[0]
+$2 = 0x7fffffffd450 "SET"
+(gdb) print argv[1]
+$3 = 0x7fffffffd454 "a"
+(gdb) print argv[2]
+$4 = 0x7fffffffd456 "1"
+(gdb) next
+49                      return cmd_set(d, argc, argv, out, outcap);
+(gdb) next
+58      }
+(gdb) continue
+Continuing.
+OK
+quit
+
+Breakpoint 1, cmd_exec (d=0x5555555592a0, argc=1, argv=0x7fffffffd350, out=0x7fffffffd3d0 "OK", outcap=128) at src/cmd.c:48
+48              if(strcasecmp(argv[0], "SET") == 0)
+(gdb) exit
+A debugging session is active.
+
+        Inferior 1 [process 277] will be killed.
+
+Quit anyway? (y or n) y
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$
+
+打出来的是 a；a；
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/cmd.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/redis-lite
+SET a 1
+OK
+DEL a
+1
+DEL 0
+0
+DEL a
+0
+EXISTS a
+0
+
+任务二：
+break 改为 continue
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/cmd.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/main.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/redis-lite
+SET a 1
+OK
+SET a 2
+OK
+SET a
+ERR wrong number of arguments for 'set' command
+GET a
+2
+GET b
+(nil)
+GET
+ERR wrong number of arguments for 'get' command
+DEL a
+1
+DEL b
+0
+DEL
+ERR wrong number of arguments for 'del' command
+EXISTS a
+0
+EXISTS b
+0
+EXISTS
+ERR wrong number of arguments for 'exists' command
+FOO
+ERR unknown command 'FOO'
+FOO a b
+ERR unknown command 'FOO'
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ python3 -c "print('x'*2000)" | ./build/redis-lite
+ERR output too long
+
+任务三：
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/cmd.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.c', LF will be replaced by CRLF the next time Git touches it
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git commit -m "M1 D3: gdb + DEL/EXISTS + 错误路径补全"
+[main 9c21eda] M1 D3: gdb + DEL/EXISTS + 错误路径补全
+ 4 files changed, 45 insertions(+), 3 deletions(-)
+ create mode 100644 src/.main.c.swp
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 12, done.
+Counting objects: 100% (12/12), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (7/7), done.
+Writing objects: 100% (7/7), 13.13 KiB | 13.13 MiB/s, done.
+Total 7 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   5957e66..9c21eda  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+9c21eda (HEAD -> main, origin/main) M1 D3: gdb + DEL/EXISTS + 错误路径补全
+
+今天学习了 gdb 的 break next print，补了 cmd.c 的两个静态函数 DEL 与 EXTSTS
+没有卡住的地方
+每天的动作你来规划

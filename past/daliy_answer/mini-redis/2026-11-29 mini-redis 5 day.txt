@@ -1,0 +1,112 @@
+定向学习：
+我先修改了一下 Makefile，使 make test 会编译执行所有测试文件，这要才符合工程规范；而单独编译执行某个源文件时只需要：
+make + 对应的可执行文件名以及其路径，例如这里的 make build/tests/chain_len
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make build/tests/chain_len && ./build/tests/chain_len
+make: 'build/tests/chain_len' is up to date.
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+桶数变多，换来平均链长变短，最长链长明显缩短，负载因子降低、整体查询延迟更稳定
+代价是桶数组内存增大，空桶浪费，遍历的开销也变高
+
+任务一：
+修改了一下 hash_val 
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/dict.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/leak_demo.c -o build/tests/leak_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/asan_demo.c -o build/tests/asan_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/chain_len.c -o build/tests/chain_len.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o
+14 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+其中“14 checks, 0 failed”，测试正常
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/test_dict.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make build/tests/test_dict && ./build/tests/test_dict
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+19 checks, 0 failed
+
+这一条任务虽然成功了，但是我完全没有理解做这个的意义是什么？你所说的“专门压”扩容后的链表，其实昨天写的前 14 条 CHECH 里面，也有 SET、GET、DEL 100 条、触发扩容、dict_del 中间节点那条路径不也已经被压到了吗？这个任务其实是在重复繁琐的工作，是失败的；
+
+任务三：
+(gdb) break dict_resize
+Breakpoint 2 at 0x555555555d99: file src/dict.c, line 18.
+(gdb) run
+Starting program: /mnt/d/Claude_code/devlog/present/code/c/mini-redis/build/tests/test_dict
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 2, dict_resize (d=0x55555555a2a0, new_count=16) at src/dict.c:18
+warning: Source file is more recent than executable.
+18              struct Node **new_buckets = calloc(new_count, sizeof(struct Node*));
+(gdb) print d->bucket_count
+$1 = 8
+(gdb) continue
+Continuing.
+
+Breakpoint 2, dict_resize (d=0x55555555a2a0, new_count=32) at src/dict.c:18
+18              struct Node **new_buckets = calloc(new_count, sizeof(struct Node*));
+(gdb) print d->bucket_count
+$2 = 16
+(gdb) continue
+Continuing.
+
+Breakpoint 2, dict_resize (d=0x55555555a2a0, new_count=64) at src/dict.c:18
+18              struct Node **new_buckets = calloc(new_count, sizeof(struct Node*));
+(gdb) print d->bucket_count
+$3 = 32
+(gdb) continue
+Continuing.
+
+Breakpoint 2, dict_resize (d=0x55555555a2a0, new_count=128) at src/dict.c:18
+18              struct Node **new_buckets = calloc(new_count, sizeof(struct Node*));
+(gdb) print d->bucket_count
+$4 = 64
+(gdb) break 124
+Breakpoint 3 at 0x555555556140: file src/dict.c, line 124.
+(gdb) continue
+Continuing.
+
+Breakpoint 3, dict_set (d=0x55555555a2a0, key=0x7fffffffd840 "k66", val=0x7fffffffd850 "v66") at src/dict.c:124
+124             if(cur == NULL) d->buckets[num] = newnode;
+(gdb) print d->bucket_count
+$5 = 128
+
+任务四：
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M1 D5: dict 扩容 + rehash"
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dict.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/redis.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/asan_demo.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_dict.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/chain_len.c', LF will be replaced by CRLF the next time Git touches it
+[main b5374ad] M1 D5: dict 扩容 + rehash
+ 6 files changed, 134 insertions(+), 23 deletions(-)
+ create mode 100644 tests/chain_len.c
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 18, done.
+Counting objects: 100% (18/18), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (10/10), done.
+Writing objects: 100% (10/10), 4.02 KiB | 1.34 MiB/s, done.
+Total 10 (delta 5), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (5/5), completed with 5 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   57298d7..b5374ad  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+b5374ad (HEAD -> main, origin/main) M1 D5: dict 扩容 + rehash
+
+用时 2.5 h
+“【三句话】 今天做完什么 / 卡在哪 / 明天第一个动作”我都说了不要再问“明天第一个动作”，都由你来安排，取消这个问题
+今天在 dict.c 里补了扩容逻辑 dict_resize，实现 rehash；以及写了五个没有什么意义的 CHECK

@@ -1,15 +1,11 @@
 #include <stdio.h>
-#include <string.h>
 
-int main(void) {
-    char buf[20];
-    char *key = buf;
+int main() {
+	char buf [5];
+	int n = snprintf(buf, sizeof(buf), "%s", "abcdefgh");
 
-    strcpy(buf, "hello");
-    printf("before: %s\n", key);
-
-    strcpy(buf, "world");
-    printf("after:  %s\n", key);
-
-    return 0;
+	printf("n = %d\n", n);
+	printf("buf = %s\n", buf);
+	printf("cap = %zu\n", sizeof(buf));
+	return 0;
 }

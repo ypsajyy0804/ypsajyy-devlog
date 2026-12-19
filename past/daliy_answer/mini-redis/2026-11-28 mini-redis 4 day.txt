@@ -1,0 +1,202 @@
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/asan_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -g -o build/asan_demo tests/asan_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/asan_demo
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -g -fsanitize=address,undefined -o build/asan_demo tests/asan_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/asan_demo
+=================================================================
+==777==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000020 at pc 0x583eb8fd32eb bp 0x7ffd46dd8090 sp 0x7ffd46dd8080
+WRITE of size 4 at 0x502000000020 thread T0
+    #0 0x583eb8fd32ea in main tests/asan_demo.c:5
+    #1 0x7d0a7da29d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #2 0x7d0a7da29e3f in __libc_start_main_impl ../csu/libc-start.c:392
+    #3 0x583eb8fd3184 in _start (/mnt/d/Claude_code/devlog/present/code/c/mini-redis/build/asan_demo+0x1184)
+
+0x502000000020 is located 0 bytes to the right of 16-byte region [0x502000000010,0x502000000020)
+allocated by thread T0 here:
+    #0 0x7d0a7e6b4887 in __interceptor_malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:145
+    #1 0x583eb8fd325f in main tests/asan_demo.c:4
+    #2 0x7d0a7da29d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow tests/asan_demo.c:5 in main
+Shadow bytes around the buggy address:
+  0x0a047fff7fb0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fc0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fd0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fe0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7ff0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x0a047fff8000: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8010: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8020: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8030: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8040: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8050: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+  Shadow gap:              cc
+==777==ABORTING
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+1
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/asan_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -g -fsanitize=address,undefined -o build/asan_demo tests/asan_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/asan_demo
+=================================================================
+==784==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x5aec6f1ae2ae bp 0x7ffcca952d20 sp 0x7ffcca952d10
+WRITE of size 4 at 0x502000000010 thread T0
+    #0 0x5aec6f1ae2ad in main tests/asan_demo.c:6
+    #1 0x74092e229d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #2 0x74092e229e3f in __libc_start_main_impl ../csu/libc-start.c:392
+    #3 0x5aec6f1ae164 in _start (/mnt/d/Claude_code/devlog/present/code/c/mini-redis/build/asan_demo+0x1164)
+
+0x502000000010 is located 0 bytes inside of 16-byte region [0x502000000010,0x502000000020)
+freed by thread T0 here:
+    #0 0x74092eeb4537 in __interceptor_free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:127
+    #1 0x5aec6f1ae24e in main tests/asan_demo.c:5
+    #2 0x74092e229d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+
+previously allocated by thread T0 here:
+    #0 0x74092eeb4887 in __interceptor_malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:145
+    #1 0x5aec6f1ae23e in main tests/asan_demo.c:4
+    #2 0x74092e229d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+
+SUMMARY: AddressSanitizer: heap-use-after-free tests/asan_demo.c:6 in main
+Shadow bytes around the buggy address:
+  0x0a047fff7fb0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fc0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fd0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fe0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7ff0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x0a047fff8000: fa fa[fd]fd fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8010: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8020: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8030: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8040: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8050: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+  Shadow gap:              cc
+==784==ABORTING
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+1
+heap-buffer-overflow：堆内存缓冲区越界，这里具体指数组的越界访问
+heap-use-after-free：内存释放后使用，这里具体指指针内存释放后继续被赋值使用
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+./build/tests/test_dict
+3 checks, 0 failed
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/test_dict.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+./build/tests/test_dict
+14 checks, 0 failed
+没有红啊，你一直在说的“中途有红的”是什么？
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim Makefile
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make asan
+make clean
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+rm -rf build
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+make SANITIZE="-fsanitize=address,undefined" all build/tests/test_dict
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/redis-lite build/main.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+./build/tests/test_dict
+14 checks, 0 failed
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean && make
+rm -rf build
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+./build/tests/test_dict
+14 checks, 0 failed
+
+任务四：
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M1 D4: test_dict 测试程序 + ASan"
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/asan_demo.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_dict.c', LF will be replaced by CRLF the next time Git touches it
+[main 57298d7] M1 D4: test_dict 测试程序 + ASan
+ 6 files changed, 121 insertions(+), 9 deletions(-)
+ delete mode 100644 src/.main.c.swp
+ create mode 100644 tests/asan_demo.c
+ create mode 100644 tests/test_dict.c
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 15, done.
+Counting objects: 100% (15/15), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (9/9), done.
+Writing objects: 100% (9/9), 2.95 KiB | 603.00 KiB/s, done.
+Total 9 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   9c21eda..57298d7  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+57298d7 (HEAD -> main, origin/main) M1 D4: test_dict 测试程序 + ASan
+
+用时 4 h
+今天写了统一测试代码 test_dict.c，对哈希表进行了压力测试（100 个循环 SET GET DEL）；在 Makefile 里加了 asan 目标，用 Asan 工具检测 test_dict.c
+没有卡
+明天第一个动作不要再问我了，你安排

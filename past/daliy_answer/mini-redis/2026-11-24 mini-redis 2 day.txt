@@ -1,0 +1,110 @@
+先申明一点：11.23 号的任务回答 txt 中我就提到过：“卡住的地方，都是对契约、任务文档的意图猜测与理解，我对 mini-redis 这个项目还没有什么概念，不知道自己具体要做什么；你的很多文字与描述都让我疑惑不解，我也不知道接下来要做什么；
+”你没有注意，11.24 的任务继续做谜语人，使我一直处在一个很迷茫的状态，不知道自己在做什么，对整个项目的每一部分都没有理解要怎么实现、甚至要我实现什么都不知道（比如你一直没给我详细解释为什么分 main.c cmd.c dict.c，尤其是 cmd.c 我根本不理解是做什么的），这极大的浪费了我的时间去猜测契约与题意，效率低下；
+因此你需要更详细地告诉我每一部分我要怎么做，为什么这么做，以及站在全局视角告诉我这是做什么的，一定要注意“详细”二字，一定要具体；
+还有一点，之前学习 C 基础的这一个月的任务 docx 你会在开头指明今天用到的新概念的东西，让我先学一下（一般让我在定向学习里学一下），但为什么你现在不这么做？比如今天你突然说“现在把 main 写成读 stdin 的循环”可我根本没有接触过“stdin”不是吗？你为什么不像之前那样在开头告诉我让我先把要新学到的东西、新概念说出来？或者在定向学习里协助我预热一下？这点必须改，否则我在中途遇到不会的知识总要停下来，效率太差；
+以上几点必须修正；
+
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ gcc -Wall -Wextra -Werror -o build/temp temp.c
+temp.c: In function ‘main’:
+temp.c:5:45: error: ‘%s’ directive output truncated writing 8 bytes into a region of size 5 [-Werror=format-truncation=]
+    5 |         int n = snprintf(buf, sizeof(buf), "%s", "abcdefgh");
+      |                                             ^~   ~~~~~~~~~~
+temp.c:5:17: note: ‘snprintf’ output 9 bytes into a destination of size 5
+    5 |         int n = snprintf(buf, sizeof(buf), "%s", "abcdefgh");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ gcc -Wall -Wextra -o build/temp temp.c
+temp.c: In function ‘main’:
+temp.c:5:45: warning: ‘%s’ directive output truncated writing 8 bytes into a region of size 5 [-Wformat-truncation=]
+    5 |         int n = snprintf(buf, sizeof(buf), "%s", "abcdefgh");
+      |                                             ^~   ~~~~~~~~~~
+temp.c:5:17: note: ‘snprintf’ output 9 bytes into a destination of size 5
+    5 |         int n = snprintf(buf, sizeof(buf), "%s", "abcdefgh");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ ./build/temp
+n = 8
+buf = abcd
+cap = 5
+
+n = 8 做为 snprintf() 的返回值，返回的是“如果 buf 这个缓冲区足够大，原本应该写入的字符总数（并不包含结尾的‘\0’）”
+这里原本应该写入的字符总数“abcdefgh”这个 8 个；
+n 跟 outcap 比，n >= outcap 就是装不下。
+
+任务0：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -dM -E src/redis.h | grep REDIS_H
+#define REDIS_H
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/main.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -o build/redis-lite build/main.o build/dict.o build/cmd.o
+/usr/bin/ld: build/main.o: in function `main':
+main.c:(.text+0x1dc): undefined reference to `cmd_exec'
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:23: build/redis-lite] Error 1
+这里是你的锅，没有实现好 cmd.c 里的相关函数，链接阶段当然会报错！
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/redis-lite
+SET a 1
+OK
+GET a
+1
+SET a 2
+OK
+GET a
+2
+GET b
+(nil)
+set a 3
+OK
+SET a
+ERR wrong number of arguments for 'set' command
+GET
+ERR wrong number of arguments for 'get' command
+FOO
+ERR unknown command FOO
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ech0 $?
+Command 'ech0' not found, did you mean:
+  command 'echo' from deb coreutils (8.32-4.1ubuntu1.3)
+Try: sudo apt install <deb name>
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+127
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/redis-lite
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$
+
+任务三：
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/M1.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/cmd.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dict.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/redis.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/leak_demo.c', LF will be replaced by CRLF the next time Git touches it
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git commit -m "M1 D2: REPL + cmd_exec 分发 + SET/GET"
+[main 5957e66] M1 D2: REPL + cmd_exec 分发 + SET/GET
+ 7 files changed, 171 insertions(+), 14 deletions(-)
+ create mode 100644 tests/leak_demo.c
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 21, done.
+Counting objects: 100% (21/21), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (10/10), done.
+Writing objects: 100% (12/12), 5.39 KiB | 1.35 MiB/s, done.
+Total 12 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   b3c7d53..5957e66  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+5957e66 (HEAD -> main, origin/main) M1 D2: REPL + cmd_exec 分发 + SET/GET

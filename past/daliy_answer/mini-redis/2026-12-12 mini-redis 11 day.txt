@@ -1,0 +1,66 @@
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/shortread.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -o build/tests/shortread tests/shortread.c && ./build/tests/shortread
+8 8 8 3 0 27
+
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/shortread.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -o build/tests/shortread tests/shortread.c && ./build/tests/shortread
+27 0 27
+
+一次 read 的返回字节数由由本次请求上限与内核里此刻可读的字节数取小决定；
+
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/redis.h
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/cmd.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/cmd.c -o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/test_cmd.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/outcap_demo.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_cmd.c -o build/tests/test_cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_resp.c -o build/tests/test_resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_resp build/tests/test_resp.o build/dict.o build/cmd.o build/net.o build/resp.o
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+20 checks, 0 failed
+rm build/tests/test_resp.o
+
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/net.c -o build/net.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/outcap_demo build/tests/outcap_demo.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_resp build/tests/test_resp.o build/dict.o build/cmd.o build/net.o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_conn.c -o build/tests/test_conn.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_conn build/tests/test_conn.o build/dict.o build/cmd.o build/net.o build/resp.o
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+20 checks, 0 failed
+7 checks, 0 failed
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean && make
+rm -rf build
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/net.c -o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/resp.c -o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o build/net.o build/resp.o

@@ -1,0 +1,100 @@
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/pipetest.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -o build/tests/pipetest tests/pipetest.c && ./build/tests/pipetest | od -c
+0000000   5  \n   a   d   c  \r  \n
+0000007
+
+fds[0] 是读端，fds[1] 是写端；
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/resp.c -o build/resp.o
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/
+resp.c -o build/resp.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ wc -l src/resp.c
+198 src/resp.c
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean && make
+rm -rf build
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/net.c -o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/resp.c -o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o build/net.o build/resp.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make accept
+bash tests/accept.sh
+M1 ACCEPT OK
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make asan
+make clean
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+rm -rf build
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+make SANITIZE="-fsanitize=address,undefined" all build/tests/leak_demo build/tests/test_dict build/tests/asan_demo build/tests/chain_len build/tests/outcap_demo build/tests/test_cmd build/tests/test_resp
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/net.c -o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/resp.c -o build/resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/redis-lite build/main.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/leak_demo.c -o build/tests/leak_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/asan_demo.c -o build/tests/asan_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/chain_len.c -o build/tests/chain_len.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/outcap_demo.c -o build/tests/outcap_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/outcap_demo build/tests/outcap_demo.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_cmd.c -o build/tests/test_cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_resp.c -o build/tests/test_resp.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_resp build/tests/test_resp.o build/dict.o build/cmd.o build/net.o build/resp.o  -fsanitize=address,undefined
+rm build/tests/chain_len.o build/tests/test_resp.o build/tests/test_dict.o build/tests/outcap_demo.o build/tests/asan_demo.o build/tests/leak_demo.o build/tests/test_cmd.o
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+20 checks, 0 failed
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M2 D10: resp_write / resp_parse_cmd / resp_error"
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/M2.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/echo_server.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/resp.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/resp.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/pipetest.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_resp.c', LF will be replaced by CRLF the next time Git touches it
+[main 9e74748] M2 D10: resp_write / resp_parse_cmd / resp_error
+ 7 files changed, 477 insertions(+), 5 deletions(-)
+ create mode 100644 src/resp.c
+ create mode 100644 src/resp.h
+ create mode 100644 tests/pipetest.c
+ create mode 100644 tests/test_resp.c
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 19, done.
+Counting objects: 100% (19/19), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (12/12), done.
+Writing objects: 100% (12/12), 10.74 KiB | 5.37 MiB/s, done.
+Total 12 (delta 5), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (5/5), completed with 5 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   f997da4..9e74748  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+9e74748 (HEAD -> main, origin/main) M2 D10: resp_write / resp_parse_cmd / resp_error
+
+今天终于写完了服务器的 resp 解析器、发送器、20 个测试，很多对 resp 协议的字节解析处理的代码逻辑都卡住了；

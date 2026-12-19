@@ -1,0 +1,95 @@
+定向学习：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ vim temp.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ gcc -Wall -Wextra -Werror -o build/temp temp.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c$ ./build/temp
+bad : old
+ok  : r=-1 buf=old
+
+做成 copy_ok 那样，可以通过函数返回值判断某一动作是否成功执行，进而依据它执行下一步操作
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ls -la
+total 0
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 23 09:06 .
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 23 07:51 ..
+-rwxrwxrwx 1 ypsajyy ypsajyy   35 Nov 23 09:06 .gitignore
+-rwxrwxrwx 1 ypsajyy ypsajyy  372 Nov 23 09:00 Makefile
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 23 09:01 build
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 22 21:25 docs
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 23 09:01 src
+drwxrwxrwx 1 ypsajyy ypsajyy 4096 Nov 23 09:02 tests
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make all
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ls -lh ./build
+total 28K
+-rwxrwxrwx 1 ypsajyy ypsajyy   23 Nov 23 09:25 cmd.d
+-rwxrwxrwx 1 ypsajyy ypsajyy  928 Nov 23 09:25 cmd.o
+-rwxrwxrwx 1 ypsajyy ypsajyy   25 Nov 23 09:25 dict.d
+-rwxrwxrwx 1 ypsajyy ypsajyy  928 Nov 23 09:25 dict.o
+-rwxrwxrwx 1 ypsajyy ypsajyy   25 Nov 23 09:21 main.d
+-rwxrwxrwx 1 ypsajyy ypsajyy 1.5K Nov 23 09:21 main.o
+-rwxrwxrwx 1 ypsajyy ypsajyy  16K Nov 23 09:25 redis-lite
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/redis-lite
+mini-redis M1
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+
+任务二：
+注意一下我的注释，项目刚刚开始我无法完全理解每个函数是做什么的，注释不太好写
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -fsyntax-only -Wall -Wextra -Werror -Isrc src/redis.h
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make -s
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ nm build/redis-lite | grep ' T dict_'
+000000000000124c T dict_creat
+00000000000015c2 T dict_del
+00000000000012c8 T dict_free
+0000000000001540 T dict_get
+00000000000013d3 T dict_set
+
+任务四：
+D:\Claude_code\devlog\present\code\c\mini-redis>git init
+Initialized empty Git repository in D:/Claude_code/devlog/present/code/c/mini-redis/.git/
+D:\Claude_code\devlog\present\code\c\mini-redis>git add .
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/M1.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dict.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/redis.h', LF will be replaced by CRLF the next time Git touches it
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git commit -m"first commit"
+[master (root-commit) b3c7d53] first commit
+ 7 files changed, 410 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 Makefile
+ create mode 100644 docs/M1.md
+ create mode 100644 src/cmd.c
+ create mode 100644 src/dict.c
+ create mode 100644 src/main.c
+ create mode 100644 src/redis.h
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git branch -M main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git remote add origin https://github.com/ypsajyy0804/mini-redis.git
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push -u origin main
+Enumerating objects: 11, done.
+Counting objects: 100% (11/11), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (11/11), 10.91 KiB | 5.46 MiB/s, done.
+Total 11 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/ypsajyy0804/mini-redis.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+b3c7d53 (HEAD -> main, origin/main) first commit
+
+今天搭建了项目基础骨架， 完成了 dict 的转正，创建代码仓库并上传；
+卡住的地方，都是对契约、任务文档的意图猜测与理解，我对 mini-redis 这个项目还没有什么概念，不知道自己具体要做什么；你的很多文字与描述都让我疑惑不解，我也不知道接下来要做什么；
+“磁盘上的代码必须和贴上来的一致”有些没有必要对齐的不重要细节不记；
+记得要检查我的代码。

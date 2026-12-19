@@ -1,0 +1,2 @@
+查看所有断点：info breakpoints
+删除断点：d <断点编号>

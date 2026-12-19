@@ -1,0 +1,140 @@
+定向学习：
+实验一：
+终端 A：
+ypsajyy@LAPTOP-UA13PBC7:~$ cd /mnt/d/Claude_code/devlog/present/code/c/mini-redis
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_noreuse
+^C
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_noreuse
+bind: Address already in use
+
+终端 B：
+ypsajyy@LAPTOP-UA13PBC7:~$ nc 127.0.0.1 6380
+ss -tan | grep 6380
+
+注意，你说的“这时在终端 B 跑 ss -tan | grep 6380”会导致 B 直接断联，这时不用等直接在 A 重跑，就能重启服务；
+然后我就在 A 终端上跑了 ss -tan | grep 6380，等了一会再重启服务：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ss -tan | grep 6380
+CLOSE-WAIT 0      0           127.0.0.1:57056    127.0.0.1:6380
+FIN-WAIT-2 0      0           127.0.0.1:6380     127.0.0.1:57056
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_noreuse
+
+重启成功了
+可是，我又试了一下，跑 1、2、3 步，而不跑 ss -tan | grep 6380，干等一分钟，再 重启服务，依旧成功——这看不出 ss -tan | grep 6380 这条指令实现了什么效果
+
+实验二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/net.c -o build/net.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/net.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/net.c -o build/net.o
+
+
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/net.c -o build/net.o
+src/net.c:3:5: error: conflicting types for ‘net_listen’; have ‘int(int, int)’
+3 | int net_listen(int port, int backlog){
+| ^~~~~~~~~~
+In file included from src/net.c:1:
+src/net.h:3:5: note: previous declaration of ‘net_listen’ with type ‘int(int)’
+3 | int net_listen(int port);
+| ^~~~~~~~~~
+
+
+加回来后，预处理器会先把 src/net.h 的内容原封不动展开到 src/net.c 第 1 行，于是编译器在同一份代码里先后看到了两处对 net_listen 不一样的签名，然后报错
+
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim src/net.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -Isrc -c src/net.c -o build/net.o
+
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ nm build/net.o | grep net_
+0000000000000124 T net_accept
+0000000000000000 T net_listen
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ wc -l src/net.h src/net.c
+   7 src/net.h
+  57 src/net.c
+  64 total
+
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/echo_server.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -Isrc -o build/tests/echo_server tests/echo_server.c src/net.c
+
+在终端 A 启服务：./build/tests/echo_server
+
+终端 B：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/echo_server.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -Isrc -o build/tests/echo_server tests/echo_server.c src/net.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ wc -l tests/echo_server.c
+71 tests/echo_server.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'a\r\n' | nc -q 1 127.0.0.1 6380 | od -c
+0000000   a  \r  \n
+0000003
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ (printf 'ab'; sleep 1; printf 'cd\r\n') | nc -q 1 127.0.0.1 6380 | od -c
+0000000   a   b   c   d  \r  \n
+0000006
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf '' | nc -q 1 127.0.0.1 6380 | od -c
+0000000
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim Makefile
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean && make
+rm -rf build
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/net.c -o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o build/net.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/leak_demo.c -o build/tests/leak_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/asan_demo.c -o build/tests/asan_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/chain_len.c -o build/tests/chain_len.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/outcap_demo.c -o build/tests/outcap_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/outcap_demo build/tests/outcap_demo.o build/dict.o build/cmd.o build/net.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_cmd.c -o build/tests/test_cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o build/net.o
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+rm build/tests/chain_len.o build/tests/test_dict.o build/tests/outcap_demo.o build/tests/asan_demo.o build/tests/leak_demo.o build/tests/test_cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make accept
+bash tests/accept.sh
+M1 ACCEPT OK
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M2 D9: net_listen / net_accept 搬进 src/net.c"
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/M2.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/echo_server.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/net.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/net.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/echo_server.txt', LF will be replaced by CRLF the next time Git touches it
+[main cfb8634] M2 D9: net_listen / net_accept 搬进 src/net.c
+ 6 files changed, 193 insertions(+), 54 deletions(-)
+ create mode 100644 src/net.c
+ create mode 100644 src/net.h
+ create mode 100644 tests/echo_server.txt
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 18, done.
+Counting objects: 100% (18/18), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (11/11), done.
+Writing objects: 100% (11/11), 5.72 KiB | 5.72 MiB/s, done.
+Total 11 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   3d6659c..cfb8634  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+cfb8634 (HEAD -> main, origin/main) M2 D9: net_listen / net_accept 搬进 src/net.c
+
+今天主要是将昨天的成果投入实际使用，搬入 src/net.h net.c 中，然后测试看是否出问题，未卡；
+注意约束，今天安排的工作量不太对，大部分是重复昨天的内容，少了；

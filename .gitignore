@@ -26,6 +26,10 @@ a.out
 *.recipe
 
 
+# ---- 独立仓库：mini-Redis 有自己的 .git，单独推到 GitHub ----
+# 不忽略的话 devlog 会把它记成一个没有 .gitmodules 的坏 submodule
+present/code/c/mini-redis/
+
 # ---- 构建目录 ----
 build/
 cmake-build-*/
@@ -76,3 +80,6 @@ __pycache__/
 
 # ---- Word 打开 docx 时的锁文件 ----
 ~$*.docx
+
+# ---- 单独追踪仓库的子目录 ----
+present/code/c/mini-redis/

@@ -12,3 +12,10 @@ $@：当前目标
                                 			↑
                           	 竖线后面这些，不参与时间比较
 竖线后面的叫 order-only prerequisite（只讲顺序的依赖）
+
+patsubst ：内置模式替换函数（pattern substitution），语法为 $(patsubst 模式,替换模式,文本)
+$(patsubst src/%.c,build/%.o,$(SRCS))：$(SRCS)（例如 src/redis.c src/sds.c）中找匹配 src/%.c 的词（% 是通配符，代表中间不变的部分，如 redis、sds），然后替换成 build/%.o。
+结果：OBJS 会变成 build/redis.o build/sds.o
+好处：不需要手写一长串 .o 列表，以后在 SRCS 里加一个 .c 文件，对应的 .o 路径会自动生成
+
+-include$(.d 文件) && gcc -MMD -MP： 编译时生成依赖规则文件（.d文件）， include 在当前 Makefile 的末尾，把 build/redis.d 里的规则“贴”进来一起解析；使得在目标文件的依赖项后不需要写头文件（.h）

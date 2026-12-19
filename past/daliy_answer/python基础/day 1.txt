@@ -1,0 +1,38 @@
+定向学习：
+1.一个列表对象
+2.is：左右两边的变量指向的对象是否是同一个；
+==：左右两边的变量指向的对象值是否相同；
+判断空值要写 x is None 而不是 x == None，是因为 None 是一个单例对象，判断是否为空值时，就是判断变量指向的对象是否是 None，而不是直接用 == 判断对象的值（虽然有时也可以正常工作）
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/py$ python3 d1_refs.py
+[1, 2, 3]
+[1, 2, 3]
+[1, 2, 4]
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/py$ vim d1_refs.py
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/py$ python3 d1_refs.py
+[1, 2, 3]
+[1, 2, 3]
+[1, 2, 4]
+True
+False
+list.copy() 是浅拷贝，只复制第一层列表结构，内部元素仍然引用原对象，不会递归复制里面的嵌套对象。
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/py$ vim d1_refs.py
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/py$ python3 d1_refs.py
+[1, 2, 3]
+[1, 2, 3]
+[1, 2, 4]
+True
+False
+[1, 2, 3]
+[1, 2, 3, 99]
+
+mutate 能改到 data，是因为它通过共享引用 原地修改了列表对象。
+
+rebind 改不到 data，是因为 xs = [0] 只是让函数内部的局部变量 xs 重新绑定到新列表，不影响外部变量 data 的绑定。
+
+今天学了变量、对象、函数引用，未卡，取消“明天第一个动作”这个问题

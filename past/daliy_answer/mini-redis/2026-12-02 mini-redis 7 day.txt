@@ -1,0 +1,183 @@
+定向学习：
+diff （新概念） 你还没有给我讲清楚是什么东西就直接让我使用了，违反约束；
+
+实验1
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'OK\n' > build/x.txt
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ cp build/x.txt build/y.txt
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ diff build/x.txt build/y.txt; echo "第一问 $?"
+第一问 0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf '1\n' >> build/y.txt
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ diff build/x.txt build/y.txt; echo "第二问" $?
+1a2
+> 1
+第二问 1
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ diff -u build/x.txt build/y.txt; echo "第三问 $?"
+--- build/x.txt 2026-12-02 23:13:26.900565200 +0800
++++ build/y.txt 2026-12-02 23:15:03.242209100 +0800
+@@ -1 +1,2 @@
+ OK
++1
+第三问 1
+
+实验 2
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo hello | grep zzz; echo "管道 $?"
+管道 1
+
+实验3：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'false\necho 还活着\n' > build/e1.sh
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ bash build/e1.sh; echo "无 set -e $?"
+还活着
+无 set -e 0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'set -e\nfalse\necho 还活着\n' > build/e2.sh
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ bash build/e2.sh; echo "set -e $?"
+set -e 1`diff -u` 里以 `+` 开头的那种行是右边多出来的
+
+任务一：
+违反约束，你还没有教过我 Linux 的 .sh 脚本基础语法，就直接让我实现具体业务逻辑；
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ chmod +x tests/accept.sh
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ bash tests/accept.sh
+M1 ACCEPT OK
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+
+任务二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim Makefile
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make  accept; echo $?
+bash tests/accept.sh
+M1 ACCEPT OK
+0
+
+任务三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean
+rm -rf build
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make test
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/leak_demo.c -o build/tests/leak_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/asan_demo.c -o build/tests/asan_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/chain_len.c -o build/tests/chain_len.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/outcap_demo.c -o build/tests/outcap_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/outcap_demo build/tests/outcap_demo.o build/dict.o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c tests/test_cmd.c -o build/tests/test_cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+rm build/tests/chain_len.o build/tests/test_dict.o build/tests/outcap_demo.o build/tests/asan_demo.o build/tests/leak_demo.o build/tests/test_cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make accept; echo $?
+bash tests/accept.sh
+M1 ACCEPT OK
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make asan
+make clean
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+rm -rf build
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+make SANITIZE="-fsanitize=address,undefined" all build/tests/leak_demo build/tests/test_dict build/tests/asan_demo build/tests/chain_len build/tests/outcap_demo build/tests/test_cmd
+make[1]: Entering directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/redis-lite build/main.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+mkdir -p build/tests
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/leak_demo.c -o build/tests/leak_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/leak_demo build/tests/leak_demo.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_dict.c -o build/tests/test_dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_dict build/tests/test_dict.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/asan_demo.c -o build/tests/asan_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/asan_demo build/tests/asan_demo.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/chain_len.c -o build/tests/chain_len.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/chain_len build/tests/chain_len.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/outcap_demo.c -o build/tests/outcap_demo.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/outcap_demo build/tests/outcap_demo.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -c tests/test_cmd.c -o build/tests/test_cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g -fsanitize=address,undefined -o build/tests/test_cmd build/tests/test_cmd.o build/dict.o build/cmd.o  -fsanitize=address,undefined
+rm build/tests/chain_len.o build/tests/test_dict.o build/tests/outcap_demo.o build/tests/asan_demo.o build/tests/leak_demo.o build/tests/test_cmd.o
+make[1]: Leaving directory '/mnt/d/Claude_code/devlog/present/code/c/mini-redis'
+19 checks, 0 failed
+m=8, 平均 12.50, 最长 15
+m=128, 平均 0.78, 最长 9
+0 OK
+0 OK
+4 O
+19 checks, 0 failed
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ bash tests/accept.sh; echo $?
+M1 ACCEPT OK
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ make clean && make
+rm -rf build
+mkdir -p build
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/main.c -o build/main.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/dict.c -o build/dict.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -c src/cmd.c -o build/cmd.o
+gcc -Wall -Wextra -Werror -Isrc -MMD -MP -g  -o build/redis-lite build/main.o build/dict.o build/cmd.o
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ valgrind --leak-check=full --error-exitcode=1 ./build/redis-lite < tests/m1_input.txt; echo $?
+==463== Memcheck, a memory error detector
+==463== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==463== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==463== Command: ./build/redis-lite
+==463==
+OK
+1
+OK
+2
+(nil)
+1
+0
+0
+OK
+ERR wrong number of arguments for 'set' command
+ERR unknown command 'FOO'
+==463==
+==463== HEAP SUMMARY:
+==463==     in use at exit: 0 bytes in 0 blocks
+==463==   total heap usage: 11 allocs, 11 frees, 5,258 bytes allocated
+==463==
+==463== All heap blocks were freed -- no leaks are possible
+==463==
+==463== For lists of detected and suppressed errors, rerun with: -s
+==463== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+0
+
+
+任务四：
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M1 D7: 验收脚本 acept.sh + M1 结项"
+[main 868088f] M1 D7: 验收脚本 acept.sh + M1 结项
+ 6 files changed, 156 insertions(+), 5 deletions(-)
+ create mode 100644 tests/accept.sh
+ create mode 100644 tests/m1_expected.txt
+ create mode 100644 tests/m1_input.txt
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 16, done.
+Counting objects: 100% (16/16), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (9/9), done.
+Writing objects: 100% (10/10), 7.84 KiB | 2.61 MiB/s, done.
+Total 10 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   b3fbc26..868088f  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+868088f (HEAD -> main, origin/main) M1 D7: 验收脚本 acept.sh + M1 结项
+
+用时 4 h，docs/M1.md 第 6 节三条 checkbox，结论已补入
+今天把对  build/redis-lite 的测试文件——m1_input.txt、m1_expected.txt、accept.sh 写完了，终于结束了 M1；卡在很对你没有事先申明的新知识上：shell 命令/.sh 脚本的基本语法、diff；让我接触新知识新概念是必然的，但是在使用之前请先申明、指出哪些是新知识，哪些是我要先学习一下再在任务中使用——你又违反了约束

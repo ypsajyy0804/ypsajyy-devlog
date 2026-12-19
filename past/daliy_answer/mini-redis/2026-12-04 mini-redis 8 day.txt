@@ -1,0 +1,96 @@
+定向学习：
+实验一
+WSL 终端 A：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ nc -l 6380
+hello
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ nc -l 6380
+hello
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$
+
+终端 B：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'hello\n' | nc -q 1 127.0.0.1 6380
+380
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf 'hello\n' | timeout 2 nc 127.0.0.1 6380
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$
+
+A 那边打印出了 hello；B 发完就退出了；但有一点与你说的不同：A 会自动关闭：终端 B 关闭 TCP 连接后，A 检测到客户端连接关闭，会收到 EOF，A 的 nc 结束运行
+
+
+实验二：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/portorder.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -o build/po tests/portorder.c && ./build/po
+6380 60440
+
+实验三：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ printf '*3\r\n$3\r\nSET\r\n$1\r\na\r\n$1\r\n1\r\n' | od -c
+0000000   *   3  \r  \n   $   3  \r  \n   S   E   T  \r  \n   $   1  \r
+0000020  \n   a  \r  \n   $   1  \r  \n   1  \r  \n
+0000033
+
+htons(6380) 打印得到 60440，也就是 0xEC18，这是 CPU 解释的结果；假设本机是小端序 CPU，那么 htons(6380) 在内存中实际的字节排序就是 18 EC，这是 6380 经 htons 转换的结果，那么 6380 原本在内存中的排序就是 EC 18，小端序 CPU 对其的解释也刚好是 0x18EC——6380，实现闭环；所以本机是小端序 CPU，这台机器内存里存 6380 的那两个字节是 EC 18，经转换后发到网络上第一个出去的字节就是 18
+
+任务一：
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ vim tests/echo_server.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ gcc -Wall -Wextra -Werror -g -o build/tests/echo_server tests/echo_server.c
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ wc -l tests/echo_server.c
+112 tests/echo_server.c
+
+任务二：
+终端 A :
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_server
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_server
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_server
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ echo $?
+0
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$ ./build/tests/echo_server
+ypsajyy@LAPTOP-UA13PBC7:/mnt/d/Claude_code/devlog/present/code/c/mini-redis$
+
+终端 B：
+ypsajyy@LAPTOP-UA13PBC7:~$ printf 'a\r\n' | nc -q 1 127.0.0.1 6380 | od -c
+0000000   a  \r  \n
+0000003
+ypsajyy@LAPTOP-UA13PBC7:~$ (printf 'ab'; sleep 1; printf 'cd\r\n') | nc -q 1 127.0.0.1 6380 | od -c
+0000000   a   b   c   d  \r  \n
+0000006
+ypsajyy@LAPTOP-UA13PBC7:~$ printf '' | nc -q 1 127.0.0.1 6380 | od -c
+0000000
+ypsajyy@LAPTOP-UA13PBC7:~$ nc 127.0.0.1 6380 & nc 127.0.0.1 6380
+[1] 713
+你好
+你好
+在吗？
+在吗？
+^C
+ypsajyy@LAPTOP-UA13PBC7:~$
+
+现象的解释：服务器只调用了一次 accept()，接受第一个客户端后便阻塞在 read()，无法继续接受第二个客户端。但 TCP 连接请求仍可由内核完成建立，并排入监听 socket 的连接队列。因此，第二个客户端会等待服务器调用 accept()，直到第一个客户端断开、服务器结束当前处理后才有机会被接受。这不是程序故障，而是单客户端服务器的正常行为。
+
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git add -A && git commit -m "M2 D8: socket 上手，echo_server"
+warning: in the working copy of 'docs/M1.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/accept.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/M2.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/echo_server.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/portorder.c', LF will be replaced by CRLF the next time Git touches it
+[main 3d6659c] M2 D8: socket 上手，echo_server
+ 5 files changed, 357 insertions(+), 3 deletions(-)
+ create mode 100644 docs/M2.md
+ create mode 100644 "docs/socket/socket \345\217\202\346\225\260.png"
+ create mode 100644 tests/echo_server.c
+ create mode 100644 tests/portorder.c
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git push
+Enumerating objects: 14, done.
+Counting objects: 100% (14/14), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (9/9), done.
+Writing objects: 100% (10/10), 50.65 KiB | 5.63 MiB/s, done.
+Total 10 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/ypsajyy0804/mini-redis.git
+   868088f..3d6659c  main -> main
+
+D:\Claude_code\devlog\present\code\c\mini-redis>git log --oneline -1
+3d6659c (HEAD -> main, origin/main) M2 D8: socket 上手，echo_server
+
+今天写了一个 socket 服务端，未卡
